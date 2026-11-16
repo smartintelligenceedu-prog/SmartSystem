@@ -50,15 +50,24 @@ export default async function InstitutionalOrdersPage() {
   const isAgentViewer = !canManage && !!context.analystId && hasRole(context, "pic");
   if (!canManage && !isAgentViewer) redirect("/admin");
 
+  // A PIC can now create an institutional order themselves (see
+  // createInstitutionalOrder's requireOrderCreatorUserId), so they need the
+  // same agents/institutions/package-option lists the create form uses — but
+  // not listPackages() (package rows carry commission-override amounts, only
+  // shown in the admin-only CreatePackageForm/EditPackageCommissionCell
+  // below) and not the individual-customer picker (bills a specific Business
+  // & CRM customer directly — a different, unrelated capability from "bring
+  // in an institution" that was never asked for here).
+  const canCreateOrder = canManage || isAgentViewer;
   const [orders, agents, institutions, packages, activePackageOptions, customers] = await Promise.all([
     listInstitutionalOrders(isAgentViewer ? context.analystId! : undefined),
-    // includeAll: true — this list is only ever fetched for canManage
-    // (admin/finance) viewers, who should see every agent, not just their
-    // own downline. analystId is unused in that branch.
-    canManage ? listApprovedAgents(context.analystId ?? "", true) : Promise.resolve([]),
-    canManage ? listInstitutionOptions() : Promise.resolve([]),
+    // includeAll: true — every active agent, not just the caller's own
+    // downline, since an institutional visit commonly has several different
+    // consultants each interpreting a different student's report.
+    canCreateOrder ? listApprovedAgents(context.analystId ?? "", true) : Promise.resolve([]),
+    canCreateOrder ? listInstitutionOptions() : Promise.resolve([]),
     canManage ? listPackages() : Promise.resolve([]),
-    canManage ? listActivePackageOptions() : Promise.resolve([]),
+    canCreateOrder ? listActivePackageOptions() : Promise.resolve([]),
     // includeAll: true — back office billing an individual customer's
     // deposit/invoice isn't scoped to one analyst's own downline, same
     // reasoning as the agents list above.
@@ -206,7 +215,7 @@ export default async function InstitutionalOrdersPage() {
         </div>
       )}
 
-      {canManage && (
+      {canCreateOrder && (
         <div>
           <h2 className="mb-3 text-sm font-medium tracking-wide text-muted-foreground uppercase">{t("finance.institutional.new_order.title")}</h2>
           <CreateInstitutionalOrderForm agents={agents} institutions={institutions} packages={activePackageOptions} customers={customers} />

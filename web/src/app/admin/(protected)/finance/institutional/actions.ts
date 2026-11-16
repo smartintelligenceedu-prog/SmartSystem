@@ -23,6 +23,36 @@ async function requireBackOfficeUserId(): Promise<{ userId: string } | { error: 
   return { userId: userRow.id };
 }
 
+// Wider than requireBackOfficeUserId() — deliberately ONLY used by
+// createInstitutionalOrder(). A PIC can bring in and set up an institutional
+// deal themselves now, but every other action in this file (issuing the
+// actual invoice, recording a payment, voiding, editing, deleting) stays
+// requireBackOfficeUserId()-gated — matches the existing design in
+// order-actions-cell.tsx, where a PIC's self-service view already never
+// issues invoices or records payments, only requests one from back office.
+async function requireOrderCreatorUserId(): Promise<{ userId: string } | { error: string }> {
+  const supabase = await createServerSupabaseClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: await t("finance.institutional.error.not_signed_in") };
+
+  const { data: userRow } = await supabase.from("users").select("id, party_id").eq("auth_user_id", user.id).single();
+  if (!userRow) return { error: await t("finance.institutional.error.no_user_row") };
+
+  const { data: isBackOffice } = await supabase.rpc("is_back_office");
+  if (isBackOffice) return { userId: userRow.id };
+
+  const [{ data: analyst }, { data: roleRows }] = await Promise.all([
+    supabase.from("analysts").select("id").eq("party_id", userRow.party_id).maybeSingle(),
+    supabase.from("user_roles").select("roles(name)").eq("user_id", userRow.id),
+  ]);
+  const roleNames = (roleRows ?? []).map((r) => (r.roles as unknown as { name: string } | null)?.name);
+  if (!analyst || !roleNames.includes("pic")) return { error: await t("finance.institutional.error.no_permission") };
+
+  return { userId: userRow.id };
+}
+
 // Built per-call, not a module-scope constant — see the identical note in
 // customers/actions.ts's buildCustomerFormSchema.
 async function buildCreateOrderSchema() {
@@ -365,7 +395,7 @@ export async function createInstitutionalOrder(
   _prev: CreateInstitutionalOrderState,
   formData: FormData
 ): Promise<CreateInstitutionalOrderState> {
-  const auth = await requireBackOfficeUserId();
+  const auth = await requireOrderCreatorUserId();
   if ("error" in auth) return { status: "error", message: auth.error };
 
   const createOrderSchema = await buildCreateOrderSchema();
