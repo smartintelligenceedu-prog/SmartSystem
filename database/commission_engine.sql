@@ -499,6 +499,18 @@ begin
   if new.customer_id is not null then
     select acquired_via_campaign_id into v_campaign_id from customers where id = new.customer_id;
   end if;
+  -- Migration 078 — fallback for institutional bulk-invoice orders, which
+  -- have no customer_id at all: match the order's own institution_party_id
+  -- against a channel_campaign set up for that same institution, so a
+  -- negotiated PIC rate still applies.
+  if v_campaign_id is null then
+    select cc.id into v_campaign_id
+    from orders o
+    join channel_campaigns cc on cc.institution_party_id = o.institution_party_id and cc.status = 'active'
+    where o.id = new.order_id and o.institution_party_id is not null
+    order by cc.created_at desc
+    limit 1;
+  end if;
   if v_campaign_id is not null then
     select pic_analyst_id, pic_report_override_amount, pic_analyst_report_fee_amount
       into v_pic_analyst_id, v_pic_report_override_amount, v_pic_analyst_report_fee_amount
