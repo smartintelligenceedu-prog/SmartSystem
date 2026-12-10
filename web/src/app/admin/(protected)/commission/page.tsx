@@ -148,10 +148,10 @@ export default async function CommissionPage({ searchParams }: { searchParams: P
               )}
               {rows.map((r) => (
                 <TableRow key={r.id}>
-                  <TableCell className="text-muted-foreground tabular-nums">
+                  <TableCell className="align-top text-muted-foreground tabular-nums">
                     {new Date(r.calculated_at).toLocaleDateString("zh-CN")}
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="align-top whitespace-normal">
                     {r.payee_name}
                     <span className="ml-1 text-xs text-muted-foreground">
                       ({r.payee_type === "introducer" ? introducerLabel : analystLabel})
@@ -195,11 +195,11 @@ export default async function CommissionPage({ searchParams }: { searchParams: P
                       </div>
                     )}
                   </TableCell>
-                  <TableCell className="text-muted-foreground">{triggerLabelByType[r.trigger_type] ?? r.trigger_type}</TableCell>
-                  <TableCell className="text-muted-foreground">
+                  <TableCell className="align-top text-muted-foreground">{triggerLabelByType[r.trigger_type] ?? r.trigger_type}</TableCell>
+                  <TableCell className="align-top text-muted-foreground">
                     {r.calculation_type === "flat" ? flatAmountLabel : `${r.rate_applied}%`}
                   </TableCell>
-                  <TableCell className="tabular-nums">
+                  <TableCell className="align-top tabular-nums">
                     {formatMYR(r.commission_amount)}
                     {r.original_amount !== null && (
                       <div className="text-xs text-muted-foreground">
@@ -209,7 +209,7 @@ export default async function CommissionPage({ searchParams }: { searchParams: P
                     )}
                     {r.adjustment_reason && <div className="text-xs text-muted-foreground">{r.adjustment_reason}</div>}
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="align-top whitespace-normal">
                     <Badge variant={r.status === "paid" ? "secondary" : "outline"}>{statusLabelByStatus[r.status] ?? r.status}</Badge>
                     {r.approved_at && (
                       <div className="mt-0.5 text-xs text-muted-foreground">
@@ -219,7 +219,7 @@ export default async function CommissionPage({ searchParams }: { searchParams: P
                       </div>
                     )}
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="align-top">
                     <div className="flex flex-wrap items-start gap-2">
                       {r.status === "pending" && <ApproveCommissionButton recordId={r.id} />}
                       <AdjustCommissionCell
