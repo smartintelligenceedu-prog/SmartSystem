@@ -1799,7 +1799,7 @@
   "register.form.kit_hint_suffix": ", and training courses.",
   "register.form.payment_screenshot_label": "Upload Payment Screenshot",
   "register.form.payment_screenshot_hint": "Please transfer to the bank account provided by back office first, then upload a screenshot — your account will be activated after verification.",
-  "register.form.bank_details_title": "Company Bank Account",
+  "register.form.bank_details_title": "Company Account",
   "register.form.bank_name_label": "Bank",
   "register.form.bank_account_name_label": "Account Name",
   "register.form.bank_account_number_label": "Account Number",
