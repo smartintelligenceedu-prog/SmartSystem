@@ -34,10 +34,16 @@ export function RegisterForm({
   kits,
   agreementUrl,
   sponsorReferralCode,
+  bankName,
+  bankAccountName,
+  bankAccountNumber,
 }: {
   kits: RegistrationKit[];
   agreementUrl: string;
   sponsorReferralCode?: string;
+  bankName?: string;
+  bankAccountName?: string;
+  bankAccountNumber?: string;
 }) {
   const router = useRouter();
   const [state, formAction, isPending] = useActionState(submitRegistration, initialState);
@@ -194,6 +200,22 @@ export function RegisterForm({
               <p className="text-xs text-muted-foreground">
                 {ct("register.form.payment_screenshot_hint")}
               </p>
+              {bankAccountNumber && (
+                <div className="rounded-md border bg-muted/40 p-3 text-sm">
+                  <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                    {ct("register.form.bank_details_title")}
+                  </p>
+                  <p className="mt-1">
+                    {ct("register.form.bank_name_label")}: {bankName}
+                  </p>
+                  <p>
+                    {ct("register.form.bank_account_name_label")}: {bankAccountName}
+                  </p>
+                  <p>
+                    {ct("register.form.bank_account_number_label")}: {bankAccountNumber}
+                  </p>
+                </div>
+              )}
             </div>
           </section>
 

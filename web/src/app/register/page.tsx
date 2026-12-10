@@ -64,7 +64,14 @@ export default async function RegisterPage({
       {kits.length === 0 ? (
         <p className="text-sm text-destructive">{await t("register.no_kits")}</p>
       ) : (
-        <RegisterForm kits={kits} agreementUrl={companyInfo.agreementUrl} sponsorReferralCode={ref} />
+        <RegisterForm
+          kits={kits}
+          agreementUrl={companyInfo.agreementUrl}
+          sponsorReferralCode={ref}
+          bankName={companyInfo.bankName}
+          bankAccountName={companyInfo.bankAccountName}
+          bankAccountNumber={companyInfo.bankAccountNumber}
+        />
       )}
     </main>
   );
