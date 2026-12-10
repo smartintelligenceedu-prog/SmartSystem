@@ -72,7 +72,7 @@ export default async function IntroducerStatementPage({ params }: { params: Prom
               {t("finance.institutional.print.ssm_no")}: {ISSUER.ssmNumber}
             </p>
           </div>
-          <div className="shrink-0 text-right">
+          <div className="ml-auto shrink-0 text-right">
             <h1 className="text-2xl font-extrabold tracking-tight">{t("payroll.statement.title")}</h1>
             <p className="mt-1 text-sm text-neutral-600">{statement.introducer_name}</p>
             <p className="mt-2 text-sm text-neutral-600">
