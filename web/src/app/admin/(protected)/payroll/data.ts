@@ -211,12 +211,20 @@ async function describeSourceTransactions(
       const customerParty = item.customer_id ? customerPartyById.get(item.customer_id) : null;
       const institutionParty = institutionPartyByOrder.get(item.order_id);
       const who = (customerParty && nameByParty.get(customerParty)) ?? (institutionParty && nameByParty.get(institutionParty)) ?? null;
-      let label = who ? `${who} - ${item.description ?? "—"}` : (item.description ?? "—");
+      // Skip the "who - " prefix when the item's own free-typed description
+      // already names them (common on institutional bulk orders, where
+      // whoever created the line just typed the institution's name into the
+      // description) — otherwise it shows up twice, e.g. "Acme - Acme Oct
+      // Invoice".
+      const alreadyNamed = who && item.description && item.description.includes(who);
+      let label = who && !alreadyNamed ? `${who} - ${item.description ?? "—"}` : (item.description ?? "—");
       // Only report_override needs the source agent called out — it's the
-      // one trigger_type on this payslip where the performer is always a
-      // DIFFERENT person than the payee (the leader), so without this the
-      // leader has no way to tell whose report earned each override line.
-      if (r.trigger_type === "report_override" && item.analyst_id) {
+      // one trigger_type on this payslip where the performer is usually a
+      // DIFFERENT person than the payee (the leader) — except a PIC
+      // campaign's own report_override, which can be earned from the PIC's
+      // own work (migration 078), so skip naming them when they're also
+      // this payslip's own payee.
+      if (r.trigger_type === "report_override" && item.analyst_id && item.analyst_id !== payeeAnalystId) {
         const agentParty = partyByItemAnalyst.get(item.analyst_id);
         const agentName = agentParty ? nameByParty.get(agentParty) : null;
         if (agentName) label = `${overrideSourcePrefix}${agentName} · ${label}`;

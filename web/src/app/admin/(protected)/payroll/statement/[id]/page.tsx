@@ -81,7 +81,13 @@ export default async function IntroducerStatementPage({ params }: { params: Prom
           </div>
         </div>
 
-        <table className="mt-8 w-full border-collapse text-sm">
+        <table className="mt-8 w-full table-fixed border-collapse text-sm">
+          <colgroup>
+            <col className="w-[110px]" />
+            <col className="w-[150px]" />
+            <col />
+            <col className="w-[100px]" />
+          </colgroup>
           <thead>
             <tr className="border-b-2 border-black">
               <th className="py-2 text-left font-bold">{t("payroll.line_item.date")}</th>
@@ -93,10 +99,10 @@ export default async function IntroducerStatementPage({ params }: { params: Prom
           <tbody>
             {statement.line_items.map((li) => (
               <tr key={li.commission_record_id} className="border-b border-neutral-200">
-                <td className="py-3">{formatDate(li.calculated_at)}</td>
-                <td className="py-3">{t(TRIGGER_TYPE_KEY[li.trigger_type] ?? "payroll.trigger_type.personal_sale")}</td>
-                <td className="py-3">{li.description}</td>
-                <td className="py-3 text-right tabular-nums">{formatMYR(li.commission_amount)}</td>
+                <td className="py-3 align-top whitespace-nowrap">{formatDate(li.calculated_at)}</td>
+                <td className="py-3 align-top">{t(TRIGGER_TYPE_KEY[li.trigger_type] ?? "payroll.trigger_type.personal_sale")}</td>
+                <td className="py-3 align-top">{li.description}</td>
+                <td className="py-3 text-right align-top tabular-nums whitespace-nowrap">{formatMYR(li.commission_amount)}</td>
               </tr>
             ))}
           </tbody>
