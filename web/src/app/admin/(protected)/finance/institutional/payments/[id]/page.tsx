@@ -79,7 +79,7 @@ export default async function ReceiptPrintPage({ params }: { params: Promise<{ i
               {t("finance.institutional.print.ssm_no")}: {ISSUER.ssmNumber}
             </p>
           </div>
-          <div className="shrink-0 text-right">
+          <div className="ml-auto shrink-0 text-right">
             <h2 className="text-3xl font-black tracking-wide">{t("finance.institutional.print.receipt_title")}</h2>
             <p className="mt-2 text-sm text-neutral-600">{t(PAYMENT_TYPE_KEY[payment.payment_type])}</p>
           </div>

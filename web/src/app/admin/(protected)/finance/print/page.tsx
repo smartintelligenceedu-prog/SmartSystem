@@ -93,7 +93,7 @@ export default async function FinancePrintPage({
               {await t("finance.institutional.print.ssm_no")}: {company.ssmNumber}
             </p>
           </div>
-          <div className="shrink-0 text-right">
+          <div className="ml-auto shrink-0 text-right">
             <h2 className="text-2xl font-black tracking-wide">{await t("finance.pnl_print.title")}</h2>
             <p className="mt-2 text-sm text-neutral-600">{periodLabel}</p>
           </div>
